@@ -9,7 +9,15 @@ export const BACTERIA = [
   "Escherichia coli", "Klebsiella pneumoniae", "Staphylococcus aureus",
   "Pseudomonas aeruginosa", "Acinetobacter baumannii", "Enterococcus faecalis",
   "Streptococcus pneumoniae", "Proteus mirabilis", "Salmonella typhi",
-  "Mycobacterium tuberculosis"
+  "Mycobacterium tuberculosis", "Enterobacter cloacae", "Serratia marcescens", 
+  "Proteus vulgaris", "Salmonella enterica", "Shigella flexneri", 
+  "Neisseria gonorrhoeae", "Neisseria meningitidis", "Haemophilus influenzae", 
+  "Helicobacter pylori", "Campylobacter jejuni", "Morganella morganii", 
+  "Citrobacter freundii", "Burkholderia cepacia", "Stenotrophomonas maltophilia", 
+  "Streptococcus pyogenes", "Streptococcus agalactiae", "Enterococcus faecium", 
+  "Staphylococcus epidermidis", "Clostridioides difficile", "Listeria monocytogenes", 
+  "Corynebacterium diphtheriae", "Cutibacterium acnes", "Mycoplasma pneumoniae", 
+  "Chlamydia trachomatis", "Legionella pneumophila"
 ];
 
 export const INFECTIONS = [
@@ -372,6 +380,8 @@ export const generateResistanceData = (): ResistanceData[] => {
   const bacteriaBase: Record<string, number> = {
     "Escherichia coli": 0, "Klebsiella pneumoniae": 5, "Pseudomonas aeruginosa": 8,
     "Acinetobacter baumannii": 12, "Staphylococcus aureus": -5,
+    "Enterococcus faecalis": -2, "Streptococcus pneumoniae": -6, "Salmonella typhi": 2,
+    "Neisseria gonorrhoeae": 10, "Mycobacterium tuberculosis": 15
   };
   const antibioticBase: Record<string, number> = {
     "Ciprofloxacin": 10, "Amoxicillin": 15, "Ceftriaxone": 5,
@@ -415,6 +425,17 @@ export function predictResistance(input: {
   const bacteriaRisk: Record<string, number> = {
     "Escherichia coli": 8, "Klebsiella pneumoniae": 12, "Pseudomonas aeruginosa": 15,
     "Acinetobacter baumannii": 20, "Staphylococcus aureus": 5, "Enterococcus faecalis": 10,
+    "Enterobacter cloacae": 12, "Serratia marcescens": 10, "Proteus mirabilis": 5,
+    "Proteus vulgaris": 6, "Salmonella typhi": 4, "Salmonella enterica": 3,
+    "Shigella flexneri": 7, "Neisseria gonorrhoeae": 18, "Neisseria meningitidis": 2,
+    "Haemophilus influenzae": 6, "Helicobacter pylori": 15, "Campylobacter jejuni": 12,
+    "Morganella morganii": 11, "Citrobacter freundii": 13, "Burkholderia cepacia": 22,
+    "Stenotrophomonas maltophilia": 25, "Streptococcus pneumoniae": 6,
+    "Streptococcus pyogenes": -2, "Streptococcus agalactiae": -1, "Enterococcus faecium": 18,
+    "Staphylococcus epidermidis": 15, "Clostridioides difficile": 8,
+    "Listeria monocytogenes": 2, "Corynebacterium diphtheriae": 0, "Cutibacterium acnes": 4,
+    "Mycoplasma pneumoniae": 5, "Chlamydia trachomatis": 2, "Legionella pneumophila": 3,
+    "Mycobacterium tuberculosis": 50
   };
 
   const antibioticBase: Record<string, number> = {

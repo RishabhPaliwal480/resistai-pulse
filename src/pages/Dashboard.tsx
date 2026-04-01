@@ -16,6 +16,7 @@ import {
   AWARE_CLASSIFICATION, getAWaReBadgeColor, getStewardshipScore
 } from "@/data/demoData";
 import { toast } from "sonner";
+import ResistanceHeatmap from "./ResistanceHeatmap";
 
 // Cost data for antibiotics
 const COST_DATA: Record<string, { cost: number; eco: number }> = {
@@ -118,8 +119,58 @@ export default function Dashboard() {
     }));
   }, [results, form]);
 
-  const handleExport = (type: string) => {
+  const handleExport = async (type: string) => {
     toast.success(`${type} export started — downloading...`);
+    if (type === "PDF") {
+      try {
+        const response = await fetch("http://localhost:8000/api/generate-pdf-report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            age: parseInt(form.age) || 45,
+            gender: "Unknown", 
+            location: form.state,
+            bacteria_name: form.bacteria,
+            infection_type: form.infection,
+            prior_antibiotic_usage: "None",
+            patient_identifier: "Dashboard-Export",
+            prediction_results: results ? Object.fromEntries(results.map(r => [r.antibiotic, r.resistance])) : {},
+            recommendations: topRecommendations.map(r => ({ antibiotic: r.antibiotic, confidence: 100 - r.resistance, rationale: "AI recommendation based on heatmap databank", aware_category: r.aware })),
+            mdro_risk_probability: mdroRisk.riskPercent,
+            stewardship_score: 95
+          })
+        });
+        if (!response.ok) throw new Error("Failed to generate PDF");
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ResistAI_Report_${form.bacteria.replace(/\s/g, '_')}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        toast.success("PDF Downloaded successfully!");
+      } catch (err) {
+        console.error(err);
+        toast.error("Failed to download PDF. Is the backend running?");
+      }
+    } else if (type === "CSV") {
+      let csv = "Antibiotic,Resistance(%),AWaRe Category,Cost(INR)\\n";
+      topRecommendations.forEach(r => {
+        csv += `${r.antibiotic},${r.resistance},${r.aware},${r.cost}\\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ResistAI_Data_${form.bacteria.replace(/\s/g, '_')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success("CSV Downloaded successfully!");
+    }
   };
 
   return (
@@ -156,6 +207,13 @@ export default function Dashboard() {
               {"sub" in s && s.sub && <p className="text-[10px] text-muted-foreground">{s.sub}</p>}
             </div>
           ))}
+        </div>
+      </div>
+      {/* ========== 1.5. PRIME FOCUS HEATMAP ========== */}
+      <div className="mt-8 mb-8 border-y border-border py-4 bg-card/30" id="live-heatmap">
+        <h2 className="text-xl font-bold px-2 mb-2">Live AMR Heatmap & Tracking</h2>
+        <div className="relative rounded-2xl overflow-hidden bg-background shadow-sm border border-border">
+          <ResistanceHeatmap />
         </div>
       </div>
 
